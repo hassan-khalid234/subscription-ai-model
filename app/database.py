@@ -1,23 +1,25 @@
 import sqlite3
 
-def create_connection():
-    conn = sqlite3.connect("subscriptions.db", check_same_thread=False)
-    return conn
+DB_NAME = "subscriptions.db"
+
+def get_connection():
+    return sqlite3.connect(DB_NAME, check_same_thread=False)
 
 def create_table():
-    conn = create_connection()
+    conn = get_connection()
     cursor = conn.cursor()
     cursor.execute("""
-    CREATE TABLE IF NOT EXISTS subscriptions (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT,
-        cost REAL,
-        last_used TEXT,
-        frequency TEXT,
-        category TEXT
-    )
+        CREATE TABLE IF NOT EXISTS subscriptions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT,
+            cost REAL,
+            last_used TEXT,
+            frequency TEXT,
+            category TEXT
+        )
     """)
     conn.commit()
     conn.close()
 
+# Create table on import
 create_table()
