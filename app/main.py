@@ -1,16 +1,24 @@
-from fastapi import FastAPI,HTTPException
+from fastapi import FastAPI, HTTPException
 from app.schemas import Subscription
-import sqlite3
-from datetime import date,datetime
+from app.database import get_connection
+from datetime import date, datetime
+import openai
+import os
 
 # -----------------------------
-# ANALYTICS & ML LOGIC
+# OpenAI Configuration
+# -----------------------------
+openai.api_key = os.getenv("OPENAI_API_KEY")
+
+app = FastAPI(title="Smart Subscription & Hidden Cost Detector")
+
+# -----------------------------
+# ANALYTICS LOGIC
 # -----------------------------
 def calculate_usage_score(subscription):
     score = 0
 
-    # Frequency weight
-    freq = subscription['frequency'].lower()
+    freq = subscription["frequency"].lower()
     if freq == "daily":
         score += 50
     elif freq == "weekly":
@@ -18,13 +26,11 @@ def calculate_usage_score(subscription):
     else:
         score += 10
 
-    # Recency weight
-    days_unused = (date.today() - subscription['last_used']).days
+    days_unused = (date.today() - subscription["last_used"]).days
     if days_unused < 7:
         score += 30
     elif days_unused < 30:
         score += 15
-    # else: 0 points
 
     return score
 
@@ -32,28 +38,48 @@ def calculate_risk_score(usage_score):
     return 100 - usage_score
 
 def calculate_financial_leakage(usage_score, cost):
-    if usage_score < 40:  # threshold for underused subscription
-        return cost  # monthly leakage
-    return 0
+    return cost if usage_score < 40 else 0
 
 def recommend_action(risk_score):
     if risk_score >= 60:
         return "Cancel"
     elif risk_score >= 30:
         return "Monitor"
-    else:
-        return "Keep"
+    return "Keep"
 
-app = FastAPI(title="AI Subscription Intelligence System")
+# -----------------------------
+# AI SUGGESTION (OPENAI)
+# -----------------------------
+def ai_suggestion(name, leakage):
+    if leakage == 0:
+        return "No action needed. Subscription usage is healthy."
 
+    prompt = f"""
+    A user is wasting {leakage} PKR monthly on the subscription "{name}".
+    Suggest cheaper alternatives or actions to reduce cost.
+    Keep response short and practical.
+    """
+
+    try:
+        response = openai.ChatCompletion.create(
+            model="gpt-3.5-turbo",
+            messages=[{"role": "user", "content": prompt}]
+        )
+        return response.choices[0].message.content
+    except Exception:
+        return "AI suggestion unavailable at the moment."
+
+# -----------------------------
+# ROUTES
+# -----------------------------
 @app.get("/")
 def home():
-    return {"message": "Subscription AI System is running"}
+    return {"status": "Subscription AI system running"}
 
 @app.post("/subscriptions")
 def add_subscription(subscription: Subscription):
     try:
-        conn = sqlite3.connect("subscriptions.db", check_same_thread=False)
+        conn = get_connection()
         cursor = conn.cursor()
         cursor.execute("""
             INSERT INTO subscriptions (name, cost, last_used, frequency, category)
@@ -67,45 +93,48 @@ def add_subscription(subscription: Subscription):
         ))
         conn.commit()
         conn.close()
-        return {"message": f"Subscription '{subscription.name}' added successfully!"}
+        return {"message": "Subscription added successfully"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/analyze")
 def analyze_subscriptions():
     try:
-        conn = sqlite3.connect("subscriptions.db", check_same_thread=False)
+        conn = get_connection()
         cursor = conn.cursor()
         cursor.execute("SELECT * FROM subscriptions")
         rows = cursor.fetchall()
         conn.close()
 
-        analyzed = []
+        result = []
+
         for row in rows:
             sub = {
-                'id': row[0],
-                'name': row[1],
-                'cost': row[2],
-                'last_used': datetime.strptime(row[3], "%Y-%m-%d").date(),
-                'frequency': row[4],
-                'category': row[5]
+                "id": row[0],
+                "name": row[1],
+                "cost": row[2],
+                "last_used": datetime.strptime(row[3], "%Y-%m-%d").date(),
+                "frequency": row[4],
+                "category": row[5]
             }
 
             usage = calculate_usage_score(sub)
             risk = calculate_risk_score(usage)
-            leakage = calculate_financial_leakage(usage, sub['cost'])
+            leakage = calculate_financial_leakage(usage, sub["cost"])
             action = recommend_action(risk)
+            suggestion = ai_suggestion(sub["name"], leakage)
 
-            analyzed.append({
-                "id": sub['id'],
-                "name": sub['name'],
+            result.append({
+                "id": sub["id"],
+                "name": sub["name"],
                 "usage_score": usage,
                 "risk_score": risk,
                 "monthly_leakage": leakage,
-                "recommended_action": action
+                "recommended_action": action,
+                "ai_suggestion": suggestion
             })
 
-        return {"analysis": analyzed}
+        return {"analysis": result}
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
