@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Subscription Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <h2>Subscription Manager</h2>
+
+    <form id="subForm">
+        <input placeholder="Name" id="name" required />
+        <input placeholder="Cost" id="cost" type="number" />
+        <input placeholder="Frequency" id="frequency" />
+        <input placeholder="Last Used (YYYY-MM-DD)" id="last_used" />
+        <input placeholder="Category" id="category" />
+        <button type="submit">Add</button>
+    </form>
+
+    <button onclick="getSuggestions()">Get AI Suggestions</button>
+
+    <pre id="aiResult"></pre>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
