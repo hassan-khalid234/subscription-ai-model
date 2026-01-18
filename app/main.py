@@ -50,24 +50,26 @@ def recommend_action(risk_score):
 # -----------------------------
 # AI SUGGESTION (OPENAI)
 # -----------------------------
-def ai_suggestion(name, leakage):
+def ai_suggestion(name, leakage, frequency):
+    name = name.lower()
+
     if leakage == 0:
-        return "No action needed. Subscription usage is healthy."
+        return "Subscription usage is healthy. No action needed."
 
-    prompt = f"""
-    A user is wasting {leakage} PKR monthly on the subscription "{name}".
-    Suggest cheaper alternatives or actions to reduce cost.
-    Keep response short and practical.
-    """
+    if "netflix" in name:
+        return "Netflix is underused. Consider Disney+ or Amazon Prime, or switch to a shared family plan."
 
-    try:
-        response = openai.ChatCompletion.create(
-            model="gpt-3.5-turbo",
-            messages=[{"role": "user", "content": prompt}]
-        )
-        return response.choices[0].message.content
-    except Exception:
-        return "AI suggestion unavailable at the moment."
+    if "spotify" in name:
+        return "Spotify is rarely used. Try YouTube Music free tier or cancel to save cost."
+
+    if "gym" in name:
+        return "Gym subscription appears unused. Consider pay-per-visit gyms or home workouts."
+
+    if frequency.lower() == "rare":
+        return "Subscription is rarely used. Consider canceling or downgrading the plan."
+
+    return "Review usage and consider canceling or switching to a cheaper alternative."
+
 
 # -----------------------------
 # ROUTES
@@ -122,7 +124,11 @@ def analyze_subscriptions():
             risk = calculate_risk_score(usage)
             leakage = calculate_financial_leakage(usage, sub["cost"])
             action = recommend_action(risk)
-            suggestion = ai_suggestion(sub["name"], leakage)
+            suggestion = ai_suggestion(
+                sub["name"],
+                leakage,
+                sub["frequency"]
+            )
 
             result.append({
                 "id": sub["id"],
