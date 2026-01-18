@@ -4,6 +4,10 @@ import sqlite3
 
 app = FastAPI(title="AI Subscription Intelligence System")
 
+@app.get("/")
+def home():
+    return {"message": "Subscription AI System is running"}
+
 @app.post("/subscriptions")
 def add_subscription(subscription: Subscription):
     conn = sqlite3.connect("subscriptions.db")
