@@ -1,7 +1,7 @@
 import sqlite3
 
 def create_connection():
-    conn = sqlite3.connect("subscriptions.db")
+    conn = sqlite3.connect("subscriptions.db", check_same_thread=False)
     return conn
 
 def create_table():
