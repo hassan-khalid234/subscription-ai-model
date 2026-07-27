@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Insights - Subscription Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000000;
+            color: #E0F7FA;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: #111111;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0, 191, 255, 0.2);
+            margin-bottom: 30px;
+            border: 1px solid #333;
+        }
+
+        .header h1 {
+            color: #00BFFF;
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(0, 191, 255, 0.3);
+        }
+
+        .header p {
+            color: #00FFFF;
+            font-size: 16px;
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+
+        .back-link {
+            display: inline-block;
+            color: #00BFFF;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 10px 20px;
+            border: 2px solid #00BFFF;
+            border-radius: 8px;
+            transition: all 0.3s;
+            background: transparent;
+        }
+
+        .back-link:hover {
+            background: rgba(0, 191, 255, 0.1);
+            color: #00FFFF;
+            box-shadow: 0 0 15px rgba(0, 191, 255, 0.3);
+            text-shadow: 0 0 5px #00BFFF;
+        }
+
+        .analyze-section {
+            background: #111111;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-bottom: 30px;
+            text-align: center;
+            border: 1px solid #333;
+        }
+
+        .analyze-btn {
+            padding: 16px 40px;
+            background: linear-gradient(45deg, #00BFFF, #00FFFF);
+            color: #000;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 191, 255, 0.3);
+        }
+
+        .analyze-btn:hover {
+            background: linear-gradient(45deg, #00FFFF, #00BFFF);
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.6);
+        }
+
+        .analyze-btn:disabled {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            background: #111111;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-bottom: 30px;
+            border: 1px solid #333;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #333;
+            border-top: 4px solid #00FFFF;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .summary-card {
+            background: #111111;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-bottom: 30px;
+            border: 1px solid #333;
+        }
+
+        .summary-card h2 {
+            color: #00BFFF;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .savings-highlight {
+            background: linear-gradient(135deg, rgba(72, 187, 120, 0.2) 0%, rgba(56, 161, 105, 0.2) 100%);
+            color: #00FFFF;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #48bb78;
+        }
+
+        .savings-amount {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 10px 0;
+            text-shadow: 0 0 15px rgba(72, 187, 120, 0.5);
+        }
+
+        .savings-label {
+            font-size: 18px;
+            opacity: 0.9;
+            color: #E0F7FA;
+        }
+
+        .recommendations-section {
+            background: #111111;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid #333;
+        }
+
+        .recommendations-section h2 {
+            color: #00BFFF;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .recommendation-card {
+            background: #1a1a1a;
+            border-left: 4px solid #00BFFF;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            border-top: 1px solid #333;
+            border-right: 1px solid #333;
+            border-bottom: 1px solid #333;
+        }
+
+        .recommendation-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            background: #222;
+        }
+
+        .recommendation-card.cancel {
+            border-left-color: #f56565;
+        }
+
+        .recommendation-card.downgrade {
+            border-left-color: #ed8936;
+        }
+
+        .recommendation-card.keep {
+            border-left-color: #48bb78;
+        }
+
+        .recommendation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .recommendation-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #E0F7FA;
+        }
+
+        .action-badge {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .action-badge.cancel {
+            background: rgba(254, 215, 215, 0.1);
+            color: #f56565;
+            border: 1px solid #f56565;
+        }
+
+        .action-badge.downgrade {
+            background: rgba(254, 235, 200, 0.1);
+            color: #ed8936;
+            border: 1px solid #ed8936;
+        }
+
+        .action-badge.keep {
+            background: rgba(198, 246, 213, 0.1);
+            color: #48bb78;
+            border: 1px solid #48bb78;
+        }
+
+        .recommendation-body {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .recommendation-reason {
+            flex: 1;
+            color: #87CEEB;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .recommendation-stats {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #00FFFF;
+        }
+
+        .confidence-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .confidence-high {
+            background: rgba(198, 246, 213, 0.1);
+            color: #48bb78;
+            border: 1px solid #48bb78;
+        }
+
+        .confidence-medium {
+            background: rgba(254, 235, 200, 0.1);
+            color: #ed8936;
+            border: 1px solid #ed8936;
+        }
+
+        .confidence-low {
+            background: rgba(254, 215, 215, 0.1);
+            color: #f56565;
+            border: 1px solid #f56565;
+        }
+
+        .error-message {
+            background: rgba(254, 215, 215, 0.1);
+            color: #f56565;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #f56565;
+            display: none;
+            border: 1px solid rgba(245, 101, 101, 0.3);
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #87CEEB;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+            color: #00BFFF;
+        }
+
+        @media (max-width: 768px) {
+
+            .recommendation-header,
+            .recommendation-body {
+                flex-direction: column;
+            }
+
+            .savings-amount {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI-Powered Insights</h1>
+            <p>Let our AI analyze your subscriptions and recommend cost-saving opportunities</p>
+            <a href="/dashboard" class="back-link">← Back to Dashboard</a>
+        </div>
+
+        <div class="analyze-section">
+            <button id="analyzeBtn" class="analyze-btn" onclick="analyzeSubscriptions()">
+                🔍 Analyze My Subscriptions
+            </button>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p style="color: #667eea; font-weight: 600; font-size: 16px;">Analyzing your subscriptions with AI...</p>
+            <p style="color: #666; font-size: 14px; margin-top: 10px;">This may take a few seconds</p>
+        </div>
+
+        <div id="errorMessage" class="error-message">
+            <strong>⚠️ Error:</strong> <span id="errorText"></span>
+        </div>
+
+        <div id="results" class="results">
+            <div class="summary-card">
+                <h2>💰 Potential Savings</h2>
+                <div class="savings-highlight">
+                    <div class="savings-label">You could save up to</div>
+                    <div class="savings-amount" id="totalSavings">$0</div>
+                    <div class="savings-label">per month</div>
+                </div>
+            </div>
+
+            <div class="recommendations-section">
+                <h2>📊 AI Recommendations</h2>
+                <div id="recommendationsList">
+                    <!-- Recommendations will be inserted here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function analyzeSubscriptions() {
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('results');
+            const errorMessage = document.getElementById('errorMessage');
+
+            // Reset states
+            analyzeBtn.disabled = true;
+            loading.classList.add('active');
+            results.classList.remove('active');
+            errorMessage.classList.remove('active');
+
+            try {
+                const response = await fetch('/subscription-ai');
+
+                if (!response.ok) {
+                    throw new Error('Failed to analyze subscriptions');
+                }
+
+                const data = await response.json();
+
+                // Update total savings
+                document.getElementById('totalSavings').textContent =
+                    `$${data.total_monthly_saving.toFixed(2)}`;
+
+                // Display recommendations
+                const recommendationsList = document.getElementById('recommendationsList');
+
+                if (data.recommendations.length === 0) {
+                    recommendationsList.innerHTML = `
+                        <div class="empty-state">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <h3>Great Job!</h3>
+                            <p>All your subscriptions are being used actively. No recommendations at this time.</p>
+                        </div>
+                    `;
+                } else {
+                    recommendationsList.innerHTML = data.recommendations.map(rec => {
+                        const actionClass = rec.action.toLowerCase();
+                        const confidenceClass = rec.confidence >= 85 ? 'confidence-high' :
+                            rec.confidence >= 70 ? 'confidence-medium' : 'confidence-low';
+
+                        return `
+                            <div class="recommendation-card ${actionClass}">
+                                <div class="recommendation-header">
+                                    <span class="recommendation-name">${rec.name}</span>
+                                    <span class="action-badge ${actionClass}">${rec.action}</span>
+                                </div>
+                                <div class="recommendation-body">
+                                    <div class="recommendation-reason">
+                                        <strong>💡 Reason:</strong> ${rec.reason}
+                                    </div>
+                                    <div class="recommendation-stats">
+                                        <div class="stat-item">
+                                            <div class="stat-label">Confidence</div>
+                                            <div class="stat-value">
+                                                <span class="confidence-badge ${confidenceClass}">${rec.confidence}%</span>
+                                            </div>
+                                        </div>
+                                        ${rec.monthly_saving > 0 ? `
+                                        <div class="stat-item">
+                                            <div class="stat-label">Save/Month</div>
+                                            <div class="stat-value">$${rec.monthly_saving.toFixed(2)}</div>
+                                        </div>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                // Show results
+                loading.classList.remove('active');
+                results.classList.add('active');
+
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('errorText').textContent =
+                    error.message || 'Unable to analyze subscriptions. Please try again.';
+                errorMessage.classList.add('active');
+                loading.classList.remove('active');
+            } finally {
+                analyzeBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+
+</html>

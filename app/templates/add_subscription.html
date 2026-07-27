@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Subscription</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .form-card {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-header {
+            margin-bottom: 30px;
+        }
+
+        .form-header h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .form-header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #718096;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4a5568;
+        }
+
+        .back-link {
+            display: inline-block;
+            color: white;
+            text-decoration: none;
+            margin-bottom: 20px;
+            font-weight: 600;
+            transition: transform 0.3s;
+        }
+
+        .back-link:hover {
+            transform: translateX(-5px);
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .quick-fill {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 25px;
+        }
+
+        .quick-fill h3 {
+            color: #667eea;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .quick-fill-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .quick-fill-btn {
+            padding: 8px 16px;
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-fill-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .form-card {
+                padding: 25px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <a href="/dashboard" class="back-link">← Back to Dashboard</a>
+
+        <div class="form-card">
+            <div class="form-header">
+                <h1>➕ Add New Subscription</h1>
+                <p>Track your subscription spending and get AI-powered insights</p>
+            </div>
+
+            <div class="quick-fill">
+                <h3>💡 Quick Fill Examples</h3>
+                <div class="quick-fill-buttons">
+                    <button class="quick-fill-btn" onclick="fillNetflix()">Netflix</button>
+                    <button class="quick-fill-btn" onclick="fillSpotify()">Spotify</button>
+                    <button class="quick-fill-btn" onclick="fillAmazon()">Amazon Prime</button>
+                    <button class="quick-fill-btn" onclick="fillGym()">Gym</button>
+                </div>
+            </div>
+
+            <form method="post" action="/add-subscription-form">
+                <div class="form-group">
+                    <label for="name">Subscription Name *</label>
+                    <input type="text" id="name" name="name" placeholder="e.g., Netflix, Spotify, Gym" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="cost">Cost *</label>
+                    <input type="number" id="cost" name="cost" step="0.01" min="0" placeholder="e.g., 9.99" required>
+                    <div class="hint">Enter the subscription cost (e.g., 9.99)</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="frequency">Billing Frequency *</label>
+                    <select id="frequency" name="frequency" required>
+                        <option value="">Select frequency</option>
+                        <option value="monthly">Monthly</option>
+                        <option value="yearly">Yearly</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category *</label>
+                    <select id="category" name="category" required>
+                        <option value="">Select category</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Productivity">Productivity</option>
+                        <option value="Education">Education</option>
+                        <option value="Health & Fitness">Health & Fitness</option>
+                        <option value="Music">Music</option>
+                        <option value="News">News</option>
+                        <option value="Cloud Storage">Cloud Storage</option>
+                        <option value="Gaming">Gaming</option>
+                        <option value="Software">Software</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="last_used">Last Used Date *</label>
+                    <input type="date" id="last_used" name="last_used" required>
+                    <div class="hint">When did you last use this subscription?</div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">💾 Add Subscription</button>
+                    <a href="/dashboard" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Set today's date as default for last_used
+        document.getElementById('last_used').valueAsDate = new Date();
+
+        // Quick fill functions
+        function fillNetflix() {
+            document.getElementById('name').value = 'Netflix';
+            document.getElementById('cost').value = '15.49';
+            document.getElementById('frequency').value = 'monthly';
+            document.getElementById('category').value = 'Entertainment';
+        }
+
+        function fillSpotify() {
+            document.getElementById('name').value = 'Spotify';
+            document.getElementById('cost').value = '9.99';
+            document.getElementById('frequency').value = 'monthly';
+            document.getElementById('category').value = 'Music';
+        }
+
+        function fillAmazon() {
+            document.getElementById('name').value = 'Amazon Prime';
+            document.getElementById('cost').value = '139.00';
+            document.getElementById('frequency').value = 'yearly';
+            document.getElementById('category').value = 'Entertainment';
+        }
+
+        function fillGym() {
+            document.getElementById('name').value = 'Gym Membership';
+            document.getElementById('cost').value = '50.00';
+            document.getElementById('frequency').value = 'monthly';
+            document.getElementById('category').value = 'Health & Fitness';
+        }
+    </script>
+</body>
+
+</html>
